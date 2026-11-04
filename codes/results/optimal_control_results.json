@@ -1,0 +1,75 @@
+{
+  "none": {
+    "infections": 1136970.489807138,
+    "deaths": 2854.637477450758,
+    "peak_M": 230863.62130544233,
+    "peak_H": 25151.189210445693,
+    "cost": 0.0,
+    "J": 18.167954946500384
+  },
+  "A": {
+    "infections": 200429.0504923079,
+    "deaths": 780.0926103390042,
+    "peak_M": 80840.40924536709,
+    "peak_H": 22464.87193781135,
+    "cost": 1.3228812006745934,
+    "J": 5.877923848859827,
+    "iterations": 21,
+    "infections_averted": 936541.4393148301,
+    "deaths_averted": 2074.544867111754,
+    "ACER_per_million": 1.412517530075773,
+    "u1_below_5pct_after_day": 95.60000000000001,
+    "u1_at_max_until_day": 22.900000000000002,
+    "u2_below_5pct_after_day": null,
+    "u2_at_max_until_day": null,
+    "ICER_per_million": 1.0553381059999056
+  },
+  "B": {
+    "infections": 840018.9881985316,
+    "deaths": 2215.3080285064766,
+    "peak_M": 158575.0651314418,
+    "peak_H": 37811.12951071321,
+    "cost": 0.6478975671991096,
+    "J": 13.908036633489235,
+    "iterations": 21,
+    "infections_averted": 296951.5016086064,
+    "deaths_averted": 639.3294489442815,
+    "ACER_per_million": 2.181829570449735,
+    "u1_below_5pct_after_day": null,
+    "u1_at_max_until_day": null,
+    "u2_below_5pct_after_day": 105.2,
+    "u2_at_max_until_day": 37.1,
+    "ICER_per_million": 2.181829570449735
+  },
+  "C": {
+    "infections": 202039.43806040825,
+    "deaths": 786.2294396165419,
+    "peak_M": 76323.54303089785,
+    "peak_H": 28195.858317628834,
+    "cost": 1.3356815441060064,
+    "J": 5.822592957510024,
+    "iterations": 24,
+    "infections_averted": 934931.0517467298,
+    "deaths_averted": 2068.408037834216,
+    "ACER_per_million": 1.4286417609197548,
+    "u1_below_5pct_after_day": 95.4,
+    "u1_at_max_until_day": 22.6,
+    "u2_below_5pct_after_day": 31.200000000000003,
+    "u2_at_max_until_day": 0.8
+  },
+  "cost_effectiveness_frontier": [
+    "B",
+    "A"
+  ],
+  "weights": {
+    "tau": 0.1,
+    "A_I": 1.0,
+    "A_H": 1.0,
+    "A_M": 1.0,
+    "B_1": 0.1,
+    "B_2": 0.1,
+    "u1_max": 0.9,
+    "u2_max": 0.5,
+    "T": 153.0
+  }
+}

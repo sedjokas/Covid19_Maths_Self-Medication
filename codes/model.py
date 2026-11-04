@@ -1,99 +1,151 @@
 """
-SEIHM-R-D core model, exactly matching manuscript.tex Eq. (eq:system), (eq:R0), (eq:ab_corrected).
-Reconciled, literature-anchored baseline parameters (see param_sources.md for full citations).
+SEIHM-R-D model: right-hand side, basic reproduction number, center-manifold
+coefficients, capacity-constrained extension, and exact endemic branches.
+
+Equation and section numbers refer to the manuscript
+"Not Everyone Goes to the Hospital: Bifurcation Analysis, Calibration, and
+Optimal Control of Home and Hospital Care Pathways for COVID-19 in
+Resource-Limited Settings".
 """
 import numpy as np
 from scipy.integrate import odeint
+from scipy.optimize import brentq
 
+# Baseline parameters (per day), Table 2 of the manuscript.
 BASELINE = {
-    'Lambda': 0.304,      # verified real: Ndondo et al. 2021, Results in Physics 24:104096
-    'alpha': 0.035,        # kept original value; no portable literature value exists for a
-                            #   model-specific contact-rate coefficient; relabeled "assumed" (as kappa already was)
-    'beta': 1/5.1,          # updated: real incubation period, McAloon et al. 2020 BMJ Open;
-                            #   Lauer et al. 2020 Ann Intern Med (corroborating)
-    'gamma': 0.20,          # updated: WHO-China Joint Mission 2020 severity split (13.8%+6.1%)
-    'kappa': 0.100,         # unchanged, calibrated (as in the original table)
-    'theta_1': 0.396,       # kept original value; relabeled "assumed" (no clean literature analog)
-    'theta_2': 0.0396,      # kept original value; relabeled "assumed"
-    'pi_1': 0.0196,         # kept original value; relabeled "assumed, order-of-magnitude
-                            #   consistent with hospitalized-case CFR literature"
-    'pi_2': 0.009,          # kept original value; relabeled "assumed, order-of-magnitude
-                            #   consistent with community-case CFR literature"
-    'phi_1': 0.15,          # updated (was 0.900, implying a physically impossible ~1.1-day
-                            #   stay): ~6.7-day rate, near the Africa-specific subgroup of
-                            #   Alimohamadi et al. 2022's LOS meta-analysis (8.56d, wide CI
-                            #   reflecting capacity-driven variability)
-    'phi_2': 1/14,           # updated (was 0.0000625, physically impossible): WHO recovery
-                            #   guidance; Tenforde et al. 2020 MMWR (corroborating)
-    'mu_1': 0.00576,        # kept value; citation corrected to Sinan et al. 2021 (exact match there)
-    'mu_2': 0.0008,          # updated (was 0.196, physically impossible -- exceeded its own
-                            #   cited source's stated upper bound): Verity et al. 2020, Lancet
-                            #   Infect Dis (IFR + time-to-death)
-    'epsilon_1': 0.001,     # kept; no literature analog exists; assumed
-    'epsilon_2': 0.001,     # kept; matches epsilon_1; assumed
-    'eta_M': 0.50,           # kept; relabeled "assumed, informed by household-transmission literature"
-    'xi_H': 0.10,            # kept; relabeled "assumed, informed by nosocomial-transmission literature"
+    'Lambda': 0.304,      # recruitment rate (Ndondo et al. 2021)
+    'alpha': 0.035,       # contact rate (assumed)
+    'beta': 1 / 5.1,      # E -> I, 5.1-day incubation (McAloon et al. 2020; Lauer et al. 2020)
+    'gamma': 0.20,        # proportion hospitalized (WHO-China Joint Mission 2020)
+    'kappa': 0.100,       # I -> care states (assumed)
+    'theta_1': 0.396,     # hospital -> home (assumed)
+    'theta_2': 0.0396,    # home -> hospital (assumed)
+    'pi_1': 0.0196,       # death rate, hospitalized (assumed; order of magnitude from Verity et al. 2020)
+    'pi_2': 0.009,        # death rate, home care (assumed)
+    'phi_1': 0.15,        # recovery, hospitalized (Alimohamadi et al. 2022)
+    'phi_2': 1 / 14,      # recovery, home care (Tenforde et al. 2020)
+    'mu_1': 0.00576,      # natural death rate (Sinan et al. 2021)
+    'mu_2': 0.0008,       # disease death rate in I (Verity et al. 2020)
+    'epsilon_1': 0.001,   # H -> S (assumed)
+    'epsilon_2': 0.001,   # M -> S (assumed)
+    'eta_M': 0.50,        # relative infectiousness, home care (assumed)
+    'xi_H': 0.10,         # relative infectiousness, hospitalized (assumed)
 }
 
 
+def omegas(p):
+    """Total exit rates from H and M."""
+    w1 = p['mu_1'] + p['epsilon_1'] + p['phi_1'] + p['pi_1'] + p['theta_1']
+    w2 = p['mu_1'] + p['epsilon_2'] + p['phi_2'] + p['pi_2'] + p['theta_2']
+    return w1, w2
+
+
 def derived(p):
+    """K, L, omega_1, omega_2, script-D, P_H, P_M (Section 3.3)."""
     K = p['mu_1'] + p['beta']
     L = p['mu_1'] + p['mu_2'] + p['kappa']
-    omega_1 = p['mu_1'] + p['epsilon_1'] + p['phi_1'] + p['pi_1'] + p['theta_1']
-    omega_2 = p['mu_1'] + p['epsilon_2'] + p['phi_2'] + p['pi_2'] + p['theta_2']
-    Dcal = omega_1 * omega_2 - p['theta_1'] * p['theta_2']
-    P_H = p['gamma'] * omega_2 + (1 - p['gamma']) * p['theta_2']
-    P_M = p['gamma'] * p['theta_1'] + (1 - p['gamma']) * omega_1
-    return K, L, omega_1, omega_2, Dcal, P_H, P_M
+    w1, w2 = omegas(p)
+    Dcal = w1 * w2 - p['theta_1'] * p['theta_2']
+    P_H = p['gamma'] * w2 + (1 - p['gamma']) * p['theta_2']
+    P_M = p['gamma'] * p['theta_1'] + (1 - p['gamma']) * w1
+    return K, L, w1, w2, Dcal, P_H, P_M
 
 
-def R0(p):
-    K, L, omega_1, omega_2, Dcal, P_H, P_M = derived(p)
-    return (p['alpha'] * p['beta'] * (Dcal + p['kappa'] * p['xi_H'] * P_H
-            + p['kappa'] * p['eta_M'] * P_M)) / (K * L * Dcal)
+def R0(p, alpha=None):
+    """Basic reproduction number, Eq. (3)."""
+    a = p['alpha'] if alpha is None else alpha
+    K, L, w1, w2, Dcal, P_H, P_M = derived(p)
+    return a * p['beta'] * (Dcal + p['kappa'] * p['xi_H'] * P_H
+                            + p['kappa'] * p['eta_M'] * P_M) / (K * L * Dcal)
 
 
-def alpha_for_R0(p, target_R0):
-    """Solve for alpha giving a target R0 (R0 is exactly linear in alpha)."""
-    p1 = dict(p, alpha=1.0)
-    return target_R0 / R0(p1)
+def alpha_for_R0(p, target):
+    """Contact rate giving a target R0 (R0 is linear in alpha)."""
+    return target / R0(p, alpha=1.0)
 
 
-def center_manifold_a(p):
-    K, L, omega_1, omega_2, Dcal, P_H, P_M = derived(p)
-    alpha_c = (p['mu_1'] + p['beta']) * L * Dcal / (
-        p['beta'] * (Dcal + p['kappa'] * p['xi_H'] * P_H + p['kappa'] * p['eta_M'] * P_M))
+def center_manifold(p):
+    """
+    Critical contact rate alpha_c (Eq. 4), eigenvector components (Eqs. 5-6)
+    and Castillo-Chavez--Song coefficients a, b (Eq. 7).
+    """
+    K, L, w1, w2, Dcal, P_H, P_M = derived(p)
+    alpha_c = K * L * Dcal / (p['beta'] * (Dcal + p['kappa'] * p['xi_H'] * P_H
+                                           + p['kappa'] * p['eta_M'] * P_M))
     w_E = L / p['beta']
     w_H = p['kappa'] * P_H / Dcal
     w_M = p['kappa'] * P_M / Dcal
     w_R = (p['phi_1'] * w_H + p['phi_2'] * w_M) / p['mu_1']
-    v_E = p['beta'] / (p['mu_1'] + p['beta'])
+    v_E = p['beta'] / K
+    v_H = alpha_c * v_E * (w2 * p['xi_H'] + p['theta_1'] * p['eta_M']) / Dcal
+    v_M = alpha_c * v_E * (p['theta_2'] * p['xi_H'] + w1 * p['eta_M']) / Dcal
     B = 1 + p['xi_H'] * w_H + p['eta_M'] * w_M
     A_prime = w_E + 1 + w_H + w_M + w_R
     S0 = p['Lambda'] / p['mu_1']
     a = -(2 * alpha_c * v_E / S0) * B * A_prime
-    return alpha_c, a
+    b = v_E * B
+    return dict(alpha_c=alpha_c, a=a, b=b, w_E=w_E, w_H=w_H, w_M=w_M, w_R=w_R,
+                v_E=v_E, v_H=v_H, v_M=v_M)
 
 
-def rhs(y, t, p):
+def critical_capacity(p):
+    """Critical effective bed capacity H_max^c, Eq. (9), in model units."""
+    c = center_manifold(p)
+    return 2 * p['kappa'] * p['gamma'] * c['w_H'] * (c['v_M'] - c['v_H']) / abs(c['a'])
+
+
+def alpha_t(p, t):
+    """Contact rate: constant, or the logistic decline fitted for Uganda."""
+    if 'alpha_hi' in p:
+        return p['alpha_lo'] + (p['alpha_hi'] - p['alpha_lo']) / (1 + np.exp(p['k_sw'] * (t - p['t_sw'])))
+    return p['alpha']
+
+
+def rhs(y, t, p, H_max=None):
+    """System (2); with H_max, the capacity-constrained admission of Eq. (8)."""
     S, E, I, H, M, R, D = y
-    N_L = S + E + I + H + M + R
-    lam = p['alpha'] * (I + p['eta_M'] * M + p['xi_H'] * H) / N_L
-    omega_1 = p['mu_1'] + p['epsilon_1'] + p['phi_1'] + p['pi_1'] + p['theta_1']
-    omega_2 = p['mu_1'] + p['epsilon_2'] + p['phi_2'] + p['pi_2'] + p['theta_2']
-    dS = p['Lambda'] - p['mu_1'] * S - lam * S + p['epsilon_1'] * H + p['epsilon_2'] * M
-    dE = lam * S - (p['mu_1'] + p['beta']) * E
-    dI = p['beta'] * E - (p['mu_1'] + p['mu_2'] + p['kappa']) * I
-    dH = p['kappa'] * p['gamma'] * I + p['theta_2'] * M - omega_1 * H
-    dM = p['kappa'] * (1 - p['gamma']) * I + p['theta_1'] * H - omega_2 * M
-    dR = p['phi_1'] * H + p['phi_2'] * M - p['mu_1'] * R
-    dD = p['pi_1'] * H + p['pi_2'] * M + p['mu_2'] * I
-    return [dS, dE, dI, dH, dM, dR, dD]
+    N = S + E + I + H + M + R
+    lam = alpha_t(p, t) * (I + p['eta_M'] * M + p['xi_H'] * H) / N
+    w1, w2 = omegas(p)
+    g = p['gamma'] if H_max is None else p['gamma'] * H_max / (H + H_max)
+    return [p['Lambda'] - p['mu_1'] * S - lam * S + p['epsilon_1'] * H + p['epsilon_2'] * M,
+            lam * S - (p['mu_1'] + p['beta']) * E,
+            p['beta'] * E - (p['mu_1'] + p['mu_2'] + p['kappa']) * I,
+            p['kappa'] * g * I + p['theta_2'] * M - w1 * H,
+            p['kappa'] * (1 - g) * I + p['theta_1'] * H - w2 * M,
+            p['phi_1'] * H + p['phi_2'] * M - p['mu_1'] * R,
+            p['pi_1'] * H + p['pi_2'] * M + p['mu_2'] * I]
 
 
-def simulate(p, t, y0):
-    return odeint(rhs, y0, t, args=(p,))
+def simulate(p, t, y0, H_max=None):
+    """LSODA integration (scipy odeint)."""
+    return odeint(rhs, y0, t, args=(p, H_max), rtol=1e-8, atol=1e-11)
 
 
-def default_ic(N=1000.0):
-    return [N - 5, 3, 2, 0, 0, 0, 0]
+def endemic_branch(p, H_max, I_values):
+    """
+    Exact endemic-equilibrium branch (Section 3.6). For each I* > 0, solve the
+    H, M equations for H*, recover E*, S*, R*, and the contact rate that makes
+    this state an equilibrium. Returns rows (R0, I*, H*, M*), prevalences per 1,000.
+    """
+    K, L, w1, w2, *_ = derived(p)
+    out = []
+    for I in I_values:
+        if H_max is None:
+            g = lambda H: p['gamma']
+        else:
+            g = lambda H: p['gamma'] * H_max / (H + H_max)
+        f = lambda H: (p['kappa'] * g(H) * I
+                       + p['theta_2'] * (p['kappa'] * (1 - g(H)) * I + p['theta_1'] * H) / w2 - w1 * H)
+        upper = 10 * p['kappa'] * I / (w1 - p['theta_1'] * p['theta_2'] / w2) + 1e-12
+        H = brentq(f, 0, upper)
+        M = (p['kappa'] * (1 - g(H)) * I + p['theta_1'] * H) / w2
+        E = L * I / p['beta']
+        S = (p['Lambda'] + p['epsilon_1'] * H + p['epsilon_2'] * M - K * E) / p['mu_1']
+        if S <= 0:
+            break
+        R = (p['phi_1'] * H + p['phi_2'] * M) / p['mu_1']
+        N = S + E + I + H + M + R
+        alpha = K * E * N / (S * (I + p['eta_M'] * M + p['xi_H'] * H))
+        out.append((R0(p, alpha), 1000 * I / N, 1000 * H / N, 1000 * M / N))
+    return np.array(out)
