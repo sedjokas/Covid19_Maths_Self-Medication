@@ -6,7 +6,7 @@
 
 **Affiliations:** University of Klagenfurt (Austria) · ABIL-LAB Kinshasa (DRC) · Institut Supérieur Pédagogique de Mbanza-Ngungu (DRC) · University of South Africa · University of Kinshasa · University of Geneva
 
-**Target journal:** *Engineering Reports* (Wiley)
+**Target journal:** *Applied Mathematics in Science and Engineering* Taylor & Francis
 
 **Status:** Manuscript prepared for submission. DOI: not yet assigned.
 
@@ -103,7 +103,7 @@ The case-ascertainment fraction ρ = 0.05 is assumed. The implied share of undet
 
 ## Citation
 
-> Kasereka S.K., Ngoie R.-B.M., Doungmo E.F.G., Mafuta E.M., Chedjou J.C., Kabengele E.M., Kyamakya K. Not Everyone Goes to the Hospital: Bifurcation Analysis, Calibration, and Optimal Control of Home and Hospital Care Pathways for COVID-19 in Resource-Limited Settings. Manuscript prepared for submission to *Engineering Reports*.
+> Kasereka S.K., Ngoie R.-B.M., Doungmo E.F.G., Mafuta E.M., Chedjou J.C., Kabengele E.M., Kyamakya K. Not Everyone Goes to the Hospital: Bifurcation Analysis, Calibration, and Optimal Control of Home and Hospital Care Pathways for COVID-19 in Resource-Limited Settings. Manuscript prepared for submission to *Applied Mathematics in Science and Engineering*.
 
 **Corresponding author:** Selain K. Kasereka — selain.kasereka@aau.at
 
