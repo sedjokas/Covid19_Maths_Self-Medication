@@ -1,5 +1,5 @@
 """
-Uganda calibration outputs (Section 4.3): goodness of fit, perturbation-ensemble
+Uganda calibration outputs: goodness of fit, perturbation-ensemble
 intervals, sensitivity of deaths to the rescaled severity parameters,
 identifiability of gamma, and Figures 5-6.
 

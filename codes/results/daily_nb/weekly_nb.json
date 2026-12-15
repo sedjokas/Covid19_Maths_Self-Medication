@@ -1,0 +1,44 @@
+{
+ "note": "Weekly negative-binomial fit (week 11 excluded), 3 seeds, severity fixed at the daily negative-binomial values",
+ "runs": [
+  {
+   "seed": 1,
+   "nll": 153.985,
+   "alpha_hi": 0.467,
+   "ratio": 0.221,
+   "k_sw": 0.455,
+   "t_sw": 10.14,
+   "kappa": 0.994,
+   "I0": 0.082,
+   "nb_size": 20.9,
+   "R0": 3.165,
+   "Reff": 0.699
+  },
+  {
+   "seed": 2,
+   "nll": 136.162,
+   "alpha_hi": 0.119,
+   "ratio": 0.053,
+   "k_sw": 0.104,
+   "t_sw": 6.0,
+   "kappa": 0.02,
+   "I0": 0.5,
+   "nb_size": 125.5,
+   "R0": 6.635,
+   "Reff": 0.353
+  },
+  {
+   "seed": 3,
+   "nll": 136.355,
+   "alpha_hi": 0.105,
+   "ratio": 0.061,
+   "k_sw": 0.109,
+   "t_sw": 8.5,
+   "kappa": 0.02,
+   "I0": 0.5,
+   "nb_size": 123.7,
+   "R0": 5.835,
+   "Reff": 0.354
+  }
+ ]
+}

@@ -4,30 +4,28 @@
 
 **Authors:** Selain K. Kasereka · Ruffin-Benoît M. Ngoie · Emile Franc G. Doungmo · Eric M. Mafuta · Jean Chamberlain Chedjou · Emmanuel M. Kabengele · Kyandoghere Kyamakya
 
-**Affiliations:** University of Klagenfurt (Austria) · ABIL-LAB Kinshasa (DRC) · Institut Supérieur Pédagogique de Mbanza-Ngungu (DRC) · University of South Africa · University of Kinshasa · University of Geneva
+**Journal:** submitted to *Applied Mathematics in Science and Engineering* (Taylor & Francis)
 
-**Target journal:** *Applied Mathematics in Science and Engineering* Taylor & Francis
-
-**Status:** Manuscript prepared for submission. DOI: not yet assigned.
+This repository contains the code and data needed to reproduce every numerical result, table and figure of the article.
 
 ---
 
 ## Summary
 
-In low-income countries, many COVID-19 patients are cared for at home rather than in hospital. This repository contains the code and data for a SEIHM-R-D compartmental model that separates hospitalized (*H*) from home-care (*M*) patients, with transfers in both directions between the two settings and setting-specific infectiousness. The model is analysed mathematically, calibrated to Uganda's 2021 Delta wave, and used to optimise the allocation of community surveillance and awareness effort.
+In low-income countries, many COVID-19 infections never reach a hospital. The SEIHM-R-D model separates hospitalized patients (*H*) from community-managed cases (*M*: infections managed at home, by self-medication, or without any contact with formal care). It includes transfers in both directions between the two settings and setting-specific infectiousness. The model is analysed mathematically, calibrated to Uganda's 2021 Delta wave, and used to compare community surveillance and awareness strategies.
 
 **Main results**
 
 | Result | Value |
 |---|---|
-| Direction of bifurcation (base model) | Forward only, for every admissible parameter set |
-| Critical bed capacity for backward bifurcation, Uganda | H_max^c = 0.25 per 1,000 (≈ 12,013 effective beds) |
-| R₀ at the start of the Uganda Delta wave | 2.10 (R_eff after the June 2021 lockdown: 0.60) |
-| Daily-case RMSE (146 days) | 43.5 cases/day |
-| Benchmarks (SEIRD / SEIHRD), same data | RMSE 40.7 / 40.7, with an implausible fitted infectious period of 32–33 days |
-| Dominant parameters (PRCC) | contact rate α, home-care infectiousness η_M, home-care recovery rate φ₂ |
-| Optimal community surveillance (strategy A) | averts 82% of infections and 73% of deaths; most cost-effective strategy |
-| Cross-country transfer (3 of 17 parameters re-fitted) | Mozambique R² = 0.990, Senegal R² = 0.997, Cameroon R² = 0.980 |
+| Direction of bifurcation (base model) | Forward for every admissible parameter set; the DFE is globally stable for R₀ ≤ 1 |
+| R₀ at the start of the Uganda Delta wave | 2.14 (95% profile-likelihood CI 1.85–2.51) |
+| R_eff after the June 2021 lockdown | 0.60 (95% CI 0.54–0.65); switch on 18 June 2021 |
+| Benchmarks, same AR(1) likelihood | AIC: SEIHM-R-D 1287.5, SEIRD 1289.6, SEIHRD 1289.5 |
+| Critical capacity for backward bifurcation, Uganda | H_max^c ≈ 78 effective beds (0.0018 per 1,000) |
+| Dominant parameters (PRCC) | contact rate α, infectiousness of community-managed cases η_M, their recovery rate φ₂ |
+| Optimal community surveillance (strategy A) | averts 77.8% of infections and 68.2% of deaths |
+| Cross-country transfer (Supplementary S1) | R² = 0.989 (Mozambique), 0.997 (Senegal), 0.981 (Cameroon) |
 
 ---
 
@@ -39,7 +37,7 @@ In low-income countries, many COVID-19 patients are cared for at home rather tha
 | E | Exposed |
 | I | Infectious, not yet in a care pathway |
 | H | Hospitalized |
-| M | Home care |
+| M | Community-managed cases |
 | R | Recovered |
 | D | Cumulative deaths (output) |
 
@@ -49,13 +47,13 @@ $$\lambda = \frac{\alpha\,(I + \eta_M M + \xi_H H)}{N_L}$$
 
 Basic reproduction number (next-generation matrix):
 
-$$\mathcal{R}_0 = \frac{\alpha\beta\,[\mathcal{D} + \kappa\xi_H P_H + \kappa\eta_M P_M]}{(\mu_1+\beta)(\mu_1+\mu_2+\kappa)\,\mathcal{D}},\qquad \mathcal{D}=\omega_1\omega_2-\theta_1\theta_2,$$
+$$\mathcal{R}_0 = \frac{\alpha\beta\,\Gamma}{(\mu_1+\beta)(\mu_1+\mu_2+\kappa)},\qquad \Gamma = 1+\xi_H h+\eta_M m,\quad h=\frac{\kappa P_H}{\mathcal{Q}},\quad m=\frac{\kappa P_M}{\mathcal{Q}},$$
 
-with P_H = γω₂ + (1−γ)θ₂ and P_M = γθ₁ + (1−γ)ω₁.
+with $\mathcal{Q}=\omega_1\omega_2-\theta_1\theta_2$, $P_H = \gamma\omega_2 + (1-\gamma)\theta_2$ and $P_M = \gamma\theta_1 + (1-\gamma)\omega_1$.
 
-**Capacity constraint.** With the occupancy-dependent admission γ_eff(H) = γ H_max/(H + H_max), R₀ is unchanged, but the bifurcation at R₀ = 1 becomes backward when H_max < H_max^c = 2κγ w_H (v_M − v_H)/|a|.
+**Capacity constraint.** With occupancy-dependent admission γ_eff(H) = γ H_max/(H + H_max), R₀ is unchanged, but the bifurcation at R₀ = 1 becomes backward when H_max < H_max^c = 2κγ w_H (v_M − v_H)/|a|.
 
-**Optimal control.** Controls u₁ (community surveillance of home-care patients: η_M → η_M(1−u₁), θ₂ → θ₂ + τu₁) and u₂ (awareness and access campaign: γ → γ + u₂) minimise
+**Optimal control.** Controls u₁ (community surveillance: η_M → η_M(1−u₁), θ₂ → θ₂ + τu₁) and u₂ (awareness and access campaign: γ → γ + u₂) minimise
 J = ∫₀ᵀ (A_I I + A_H H + A_M M + B₁u₁²/2 + B₂u₂²/2) dt. The optimality system (Pontryagin's maximum principle) is derived symbolically and solved by the forward–backward sweep method.
 
 ---
@@ -65,22 +63,38 @@ J = ∫₀ᵀ (A_I I + A_H H + A_M M + B₁u₁²/2 + B₂u₂²/2) dt. The opti
 ```
 README.md
 LICENSE
-figures/                         Figures of the manuscript (generated by the code, except the model diagram)
+figures/                    Figures of the article (generated by the code, except the model diagram)
+figures_los/                Figures of the length-of-stay sensitivity analysis (Supplementary S2)
 codes/
-  run_all.py                     Runs the whole pipeline in order
-  model.py                       Model equations, R0, center manifold, H_max^c, exact endemic branches
-  uganda.py                      Uganda data, observation model, scaling, shared helpers
-  calibrate_uganda.py            Calibration with iterative severity rescaling        (Section 4.2)
-  finalize_uganda.py             Goodness of fit, ensemble intervals, Figures 5-6     (Section 4.3)
-  benchmark_models.py            SEIRD and SEIHRD benchmarks, AIC/BIC                 (Section 4.4)
-  sensitivity_prcc.py            Latin hypercube sampling and PRCC                    (Section 4.5)
-  transfer_countries.py          Mozambique, Senegal, Cameroon                         (Section 4.6)
-  bifurcation_analysis.py        Coefficient a, no bistability, phase plane           (Sections 3.4-3.5)
-  capacity_analysis.py           H_max^c and endemic branches                          (Section 3.6)
-  uganda_scenarios.py            Counterfactual care-pathway scenarios                 (Section 5.1)
-  optimal_control.py             Optimal control and cost-effectiveness               (Sections 5.2-5.3)
-  data/                          Input data and tabulated outputs
-  results/                       JSON results of every script
+  run_all.sh                Runs the whole pipeline in order
+  model.py                  Model equations, R0, center manifold, H_max^c, exact endemic branches
+  uganda.py                 Uganda data, observation model, scaling, shared helpers
+  bifurcation_analysis.py   Coefficient a, absence of bistability near R0 = 1
+  phase_plane.py            S-I phase plane at R0 = 2.5
+  calibrate_ar1.py          Main calibration: Gaussian AR(1) likelihood on the 7-day average,
+                            severity rescaling; "redistrib" = backlog redistributed (sensitivity)
+  finalize_uganda.py        Goodness of fit, ensemble intervals, compartment figures
+  profile_ar1.py            Profile-likelihood confidence intervals and identifiability
+  benchmark_models.py       SEIRD and SEIHRD benchmark models
+  benchmark_ar1.py          Benchmarks fitted with the same AR(1) likelihood, AIC/BIC
+  sensitivity_prcc.py       Latin hypercube sampling and PRCC
+  capacity_analysis.py      H_max^c and exact endemic branches
+  uganda_scenarios.py       Counterfactual care-pathway scenarios
+  optimal_control.py        Optimal control and cost-effectiveness (ACER, ICER)
+  oc_weight_sweep.py        Sensitivity of the cost-effectiveness ranking to the weights
+  transfer_countries.py     Mozambique, Senegal, Cameroon (Supplementary S1)
+  calibrate_nb.py           Sensitivity: negative-binomial likelihood on raw daily counts
+  benchmark_nb.py           Sensitivity: benchmarks with the negative-binomial likelihood
+  weekly_nb.py              Sensitivity: negative-binomial likelihood on weekly counts
+  data/                     Input data and tabulated outputs
+  results/                  JSON results of every script
+  results_los/              Results of the length-of-stay sensitivity analysis (Supplementary S2)
+verification/
+  verify_math.py            Independent symbolic and numerical checks of the analytical results
+  sim_global.py             Simulations supporting global stability of the endemic equilibrium
+  sim_global_finish.py      Completes the parameter sets of sim_global.py that need more time
+  check_radau.py            Stiff re-integration of parameter set 31
+  sim_global_results.json   Results (97 completed parameter sets, all converging to X*)
 ```
 
 ## Requirements and usage
@@ -88,22 +102,26 @@ codes/
 ```bash
 pip install numpy scipy sympy matplotlib
 cd codes
-python run_all.py              # full pipeline (about 30-60 minutes on 2 cores)
-python run_all.py --skip-fits  # reuse the stored calibration, benchmark and transfer fits
+sh run_all.sh                       # full pipeline (several hours on 8 cores)
+python3 calibrate_ar1.py            # any script can be run on its own once the calibration exists
+LOS_SENSITIVITY=1 python3 calibrate_ar1.py   # length-of-stay sensitivity (writes to results_los/)
+cd ../verification && python3 verify_math.py   # about one hour; writes verify_math_report.txt
 ```
 
-Python ≥ 3.9 and SciPy ≥ 1.14 (for `numpy.trapezoid`). Each script can also be run on its own once `calibrate_uganda.py` has produced `results/uganda_fit_results.json`.
+Python ≥ 3.9 and SciPy ≥ 1.14. On macOS and Windows the parallel optimisers require running the scripts as programs (as above), not from an interactive session.
 
 ## Data
 
-- **Uganda** (`codes/data/uganda_calib_data.csv`): 7-day average of daily cases and cumulative deaths, 1 June–31 October 2021, from [Our World in Data](https://ourworldindata.org/coronavirus), cross-checked against an archived November 2021 snapshot. Population 47,123,531 (Uganda Bureau of Statistics projection). The 7-day average for 23–29 August 2021 spreads a single-day report of 21,653 cases (22 August, after zero reports on 16–21 August); these seven days are excluded from the fitting objective.
-- **Mozambique, Senegal, Cameroon** (`codes/data/transfer_data.json`): cumulative deaths and day-0 case counts from the same source; populations from World Bank 2020 estimates.
+- **Uganda, main series** (`codes/data/uganda_calib_data.csv`): 7-day average of daily cases and cumulative deaths, 1 June–31 October 2021, from [Our World in Data](https://ourworldindata.org/coronavirus).
+- **Uganda, raw daily series** (`codes/data/uganda_raw_daily_JHU.csv`): daily reported cases and deaths from the Johns Hopkins University CSSE repository, the source of the OWID series. No cases were reported on 20–22 August 2021, and 21,324 cases were reported on 23 August (a backlog of unknown dates). The 7-day averages that contain this report (days 83–89) are excluded from the main fit; a sensitivity analysis redistributes the backlog over the earlier weeks.
+- **Population:** 42.9 million (Uganda Bureau of Statistics, mid-2021 projection). **Life expectancy:** 66.45 years (World Bank, 2021).
+- **Mozambique, Senegal, Cameroon** (`codes/data/transfer_data.json`): cumulative deaths from the same source; populations from World Bank 2020 estimates.
 
-The case-ascertainment fraction ρ = 0.05 is assumed. The implied share of undetected infections and the home-care-to-hospital ratio depend on this assumption.
+The case-ascertainment fraction ρ = 0.05 is assumed. The implied share of undetected infections and the ratio of community-managed to hospitalized cases depend on this assumption.
 
 ## Citation
 
-> Kasereka S.K., Ngoie R.-B.M., Doungmo E.F.G., Mafuta E.M., Chedjou J.C., Kabengele E.M., Kyamakya K. Not Everyone Goes to the Hospital: Bifurcation Analysis, Calibration, and Optimal Control of Home and Hospital Care Pathways for COVID-19 in Resource-Limited Settings. Manuscript prepared for submission to *Applied Mathematics in Science and Engineering*.
+> Kasereka S.K., Ngoie R.-B.M., Doungmo E.F.G., Mafuta E.M., Chedjou J.C., Kabengele E.M., Kyamakya K. Not Everyone Goes to the Hospital: Bifurcation Analysis, Calibration, and Optimal Control of Home and Hospital Care Pathways for COVID-19 in Resource-Limited Settings. Submitted to *Applied Mathematics in Science and Engineering*.
 
 **Corresponding author:** Selain K. Kasereka — selain.kasereka@aau.at
 

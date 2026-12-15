@@ -7,13 +7,15 @@ Equation and section numbers refer to the manuscript
 Optimal Control of Home and Hospital Care Pathways for COVID-19 in
 Resource-Limited Settings".
 """
+import os
+
 import numpy as np
 from scipy.integrate import odeint
 from scipy.optimize import brentq
 
-# Baseline parameters (per day), Table 2 of the manuscript.
+# Baseline parameters (per day), see the parameter table of the manuscript.
 BASELINE = {
-    'Lambda': 0.304,      # recruitment rate (Ndondo et al. 2021)
+    'Lambda': (0.304/0.00576)/(66.45*365),  # Lambda = mu_1*N0, N0 = 52.78
     'alpha': 0.035,       # contact rate (assumed)
     'beta': 1 / 5.1,      # E -> I, 5.1-day incubation (McAloon et al. 2020; Lauer et al. 2020)
     'gamma': 0.20,        # proportion hospitalized (WHO-China Joint Mission 2020)
@@ -24,13 +26,24 @@ BASELINE = {
     'pi_2': 0.009,        # death rate, home care (assumed)
     'phi_1': 0.15,        # recovery, hospitalized (Alimohamadi et al. 2022)
     'phi_2': 1 / 14,      # recovery, home care (Tenforde et al. 2020)
-    'mu_1': 0.00576,      # natural death rate (Sinan et al. 2021)
+    'mu_1': 1/(66.45*365),  # natural death rate, life expectancy 66.45 y (World Bank 2021)
     'mu_2': 0.0008,       # disease death rate in I (Verity et al. 2020)
     'epsilon_1': 0.001,   # H -> S (assumed)
     'epsilon_2': 0.001,   # M -> S (assumed)
     'eta_M': 0.50,        # relative infectiousness, home care (assumed)
     'xi_H': 0.10,         # relative infectiousness, hospitalized (assumed)
 }
+
+
+# Sensitivity analysis (Supplementary Material S2): hospital live-exit rate set to
+# phi_1 + theta_1 = 0.106 per day (Ugandan length-of-stay data), a share f = 0.3 of
+# live exits returning home before recovery. Enabled with LOS_SENSITIVITY=1;
+# results and figures are then written to results_los/ and figures_los/.
+LOS_SENSITIVITY = os.environ.get('LOS_SENSITIVITY') == '1'
+if LOS_SENSITIVITY:
+    _f = 0.3
+    BASELINE['theta_1'] = _f * 0.106
+    BASELINE['phi_1'] = (1 - _f) * 0.106
 
 
 def omegas(p):
@@ -41,7 +54,7 @@ def omegas(p):
 
 
 def derived(p):
-    """K, L, omega_1, omega_2, script-D, P_H, P_M (Section 3.3)."""
+    """K, L, omega_1, omega_2, script-D, P_H, P_M."""
     K = p['mu_1'] + p['beta']
     L = p['mu_1'] + p['mu_2'] + p['kappa']
     w1, w2 = omegas(p)
@@ -124,7 +137,7 @@ def simulate(p, t, y0, H_max=None):
 
 def endemic_branch(p, H_max, I_values):
     """
-    Exact endemic-equilibrium branch (Section 3.6). For each I* > 0, solve the
+    Exact endemic-equilibrium branch. For each I* > 0, solve the
     H, M equations for H*, recover E*, S*, R*, and the contact rate that makes
     this state an equilibrium. Returns rows (R0, I*, H*, M*), prevalences per 1,000.
     """

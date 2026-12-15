@@ -1,8 +1,7 @@
 """
-Optimal control and cost-effectiveness (Section 5.2-5.3, Theorem 5.1,
-Appendix C, Table 6, Figure 10).
+Optimal control and cost-effectiveness.
 
-Controls: u1 = community surveillance of home-care patients
+Controls: u1 = community surveillance of community-managed cases
           (eta_M -> eta_M (1 - u1), theta_2 -> theta_2 + tau u1),
           u2 = awareness and access campaign (gamma -> gamma + u2).
 Objective: J = int_0^T (A_I I + A_H H + A_M M + B1/2 u1^2 + B2/2 u2^2) dt.
@@ -23,7 +22,7 @@ from uganda import SCALE, fitted_parameters, save_json, FIGURES, style
 
 WEIGHTS = dict(tau=0.1, A_I=1.0, A_H=1.0, A_M=1.0, B_1=0.1, B_2=0.1)
 U_MAX = (0.9, 0.5)
-T = 153.0
+T = 152.0  # data run from day 0 (1 June) to day 152 (31 October)
 NAMES = ['Lambda', 'beta', 'theta_1', 'theta_2', 'pi_1', 'pi_2', 'phi_1', 'phi_2', 'mu_1', 'mu_2',
          'epsilon_1', 'epsilon_2', 'eta_M', 'xi_H', 'gamma', 'kappa']
 

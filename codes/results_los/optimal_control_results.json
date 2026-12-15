@@ -1,0 +1,77 @@
+{
+  "none": {
+    "infections": 1101449.197503633,
+    "deaths": 2853.004924137685,
+    "peak_M": 188602.76160199585,
+    "peak_H": 100219.25482095219,
+    "cost": 0.0,
+    "J": 23.84230184142638
+  },
+  "A": {
+    "infections": 300097.87803115626,
+    "deaths": 1169.2474347847206,
+    "peak_M": 60330.8949927208,
+    "peak_H": 80994.56403409076,
+    "cost": 1.477419953435982,
+    "J": 9.89559162932356,
+    "iterations": 21,
+    "infections_averted": 801351.3194724768,
+    "deaths_averted": 1683.7574893529645,
+    "ACER_per_million": 1.8436607234995952,
+    "u1_below_5pct_after_day": 108.88366013071895,
+    "u1_at_max_until_day": 22.949019607843137,
+    "u2_below_5pct_after_day": null,
+    "u2_at_max_until_day": null,
+    "ICER_per_million": 53.07848526814669
+  },
+  "B": {
+    "infections": 624253.5488318809,
+    "deaths": 2069.6109624001274,
+    "peak_M": 72385.33858695514,
+    "peak_H": 125899.44500070771,
+    "cost": 0.720613467827129,
+    "J": 15.31403975353252,
+    "iterations": 22,
+    "infections_averted": 477195.6486717522,
+    "deaths_averted": 783.3939617375577,
+    "ACER_per_million": 1.5101006680025624,
+    "u1_below_5pct_after_day": null,
+    "u1_at_max_until_day": null,
+    "u2_below_5pct_after_day": 107.0954248366013,
+    "u2_at_max_until_day": 43.31503267973856,
+    "ICER_per_million": 1.5101006680025624
+  },
+  "C": {
+    "infections": 300426.1911372721,
+    "deaths": 1174.9919575740691,
+    "peak_M": 60330.799388890715,
+    "peak_H": 81255.57313505276,
+    "cost": 1.4599935910696693,
+    "J": 9.883163298246982,
+    "iterations": 25,
+    "infections_averted": 801023.0063663609,
+    "deaths_averted": 1678.012966563616,
+    "ACER_per_million": 1.8226612462637777,
+    "u1_below_5pct_after_day": 108.38692810457516,
+    "u1_at_max_until_day": 22.75032679738562,
+    "u2_below_5pct_after_day": 64.27712418300653,
+    "u2_at_max_until_day": null,
+    "ICER_per_million": 2.283254041617528
+  },
+  "cost_effectiveness_frontier": [
+    "B",
+    "C",
+    "A"
+  ],
+  "weights": {
+    "tau": 0.1,
+    "A_I": 1.0,
+    "A_H": 1.0,
+    "A_M": 1.0,
+    "B_1": 0.1,
+    "B_2": 0.1,
+    "u1_max": 0.9,
+    "u2_max": 0.5,
+    "T": 152.0
+  }
+}

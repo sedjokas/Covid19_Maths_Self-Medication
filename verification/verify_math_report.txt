@@ -1,0 +1,27 @@
+[PASS] R0: rho(FV^-1) equals Eq. (R0) 
+[PASS] R0: F V^-1 has rank one 
+[PASS] R0 value, baseline alpha=0.185 = 2.4996
+[PASS] R0 value, baseline alpha=0.0731224 = 0.9880
+[PASS] R0 value, Uganda alpha_hi = 2.0982
+[PASS] R0 value, Uganda alpha_lo = 0.6010
+[PASS] Endemic equilibrium: closed form solves f(X*)=0 (200 random sets) max scaled residual 1.1e-17
+[PASS] Uniqueness: every interior root found by Newton equals X* 
+[PASS] Uniqueness proof: coefficient KL/beta - eps1 h - eps2 m > 0 
+[PASS] No interior equilibrium for R0 <= 1 (Newton search) 
+[PASS] CCS: J w = 0 and v J = 0 at alpha_c; a, b match Eq. (ab) (300 random sets) max rel. err 1.2e-15
+[PASS] CCS: a < 0 and b > 0 for all 300 random admissible sets 
+[PASS] CCS: a is independent of w_S (cancellation) 
+[PASS] Normalisation: v.w > 0 with v_I = w_I = 1 (so rescaling to v.w = 1 keeps signs) 
+[PASS] Capacity: Jacobian at the DFE unchanged 
+[PASS] Capacity: a_ext - a equals Delta a of Eq. (hmax_critical) max abs err 1.6e-13
+[PASS] Capacity: v_M - v_H = alpha_c v_E [eta(w1-th1) - xi(w2-th2)]/Q 
+[PASS] H_max^c per 1,000 of N0, baseline = 0.1118
+[PASS] H_max^c per 1,000 of N0, Uganda = 0.2549
+[PASS] DFE Lyapunov: V0' = (KL/beta)(R0-1) I - alpha n (N_L - S)/N_L (exact identity) 
+[PASS] EE Lyapunov (reduced model, Kirchhoff weights): V' <= 0 at 60,000 random states max scaled V' = -4.18e-05
+[PASS] Kirchhoff balance at vertex I holds at the EE (symbolic) 
+[PASS] Adjoint system of Appendix C equals -dH/dx (all six) 
+[PASS] u1* interior formula (Eq. u1) 
+[PASS] u2* interior formula (Eq. u2) 
+[PASS] Hamiltonian strictly convex in (u1,u2) for B1,B2>0 
+[PASS] State equations affine in (u1,u2) 

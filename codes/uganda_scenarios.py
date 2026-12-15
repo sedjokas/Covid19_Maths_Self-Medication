@@ -1,6 +1,5 @@
 """
-Counterfactual care-pathway scenarios on the calibrated Uganda wave
-(Section 5.1, Table 5, Figure 9). Each scenario changes one group of
+Counterfactual care-pathway scenarios on the calibrated Uganda wave. Each scenario changes one group of
 care-pathway parameters for the whole 153 days, keeping the fitted alpha(t).
 
 Output: results/scenario_results.json, figures/fig_uganda_scenarios.png
@@ -24,7 +23,7 @@ SCENARIOS = [
 
 def main():
     p0, y0, _ = fitted_parameters()
-    t = np.linspace(0, 153, 1531)
+    t = np.linspace(0, 152, 1521)  # day 152 = 31 October 2021
     plt = style()
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.4))
     out = []

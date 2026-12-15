@@ -1,5 +1,5 @@
 """
-Global sensitivity analysis (Section 4.5, Figure 7).
+Global sensitivity analysis.
 
 1,000 Latin hypercube samples of 15 parameters, each uniform within +/-25% of
 its Uganda-calibrated value; partial rank correlation coefficients for R0,
@@ -42,7 +42,7 @@ def main():
     U = qmc.LatinHypercube(d=len(NAMES), seed=1).random(n)
     X = np.zeros((n, len(NAMES)))
     Y = np.zeros((n, 3))
-    t = np.linspace(0, 153, 307)
+    t = np.linspace(0, 152, 305)  # day 152 = 31 October 2021
     for i in range(n):
         p = dict(p0)
         for j, k in enumerate(NAMES):
