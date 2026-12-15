@@ -3,7 +3,7 @@ Global sensitivity analysis.
 
 1,000 Latin hypercube samples of 15 parameters, each uniform within +/-25% of
 its Uganda-calibrated value; partial rank correlation coefficients for R0,
-cumulative deaths at day 153 and peak home-care prevalence.
+cumulative deaths at day 153 and peak community-managed prevalence.
 
 Output: results/prcc_results.json, figures/fig_prcc.png
 """
@@ -59,7 +59,7 @@ def main():
 
     plt = style()
     fig, axes = plt.subplots(1, 3, figsize=(12, 3.6), sharey=True)
-    titles = ['(a) $\\mathcal{R}_0$', '(b) Cumulative deaths, day 153', '(c) Peak home-care prevalence']
+    titles = ['(a) $\\mathcal{R}_0$', '(b) Cumulative deaths, day 153', '(c) Peak community-managed prevalence']
     for ax, o, title in zip(axes, outputs, titles):
         v = [out[o][k]['prcc'] for k in NAMES]
         col = ['#1f77b4' if out[o][k]['p_value'] < 0.01 else '#c7c7c7' for k in NAMES]

@@ -73,7 +73,7 @@ def refit_rmse(g):
     return minimize(obj, x0, method='Nelder-Mead', options=dict(maxiter=3000, xatol=1e-6, fatol=1e-6)).fun
 res['gamma_identifiability'] = {f'{g:.2f}': refit_rmse(g) for g in [0.05, 0.10, 0.20, 0.30, 0.50]}
 
-# ---- Peak home-care / hospital prevalence
+# ---- Peak community-managed / hospital prevalence
 per1000 = 1000.0 / N_STAR
 iM = np.argmax(sol[:, 4])
 res.update(peak_M_per1000=sol[iM, 4] * per1000, H_at_peak_M_per1000=sol[iM, 3] * per1000,
@@ -105,7 +105,7 @@ fig.tight_layout(); fig.savefig(FIGURES / 'fig_uganda_cumulative_deaths.png'); p
 S, E, I, H, M, R = [sol[:, k] * per1000 for k in range(6)]
 panels = [('fig_comp_susceptible.pdf', 'Susceptible', [(S, 'S', 'b')]),
           ('fig_comp_exposed_infected.pdf', 'Exposed & infectious', [(E, 'E', 'orange'), (I, 'I', 'g')]),
-          ('fig_comp_hosp_homecare.pdf', 'Hospitalized & home care', [(H, 'H (hospitalized)', 'purple'), (M, 'M (home care)', 'brown')])]
+          ('fig_comp_hosp_community.pdf', 'Hospitalized & community-managed', [(H, 'H (hospitalized)', 'purple'), (M, 'M (community-managed)', 'brown')])]
 for name, title, curves in panels:
     fig, ax = plt.subplots(figsize=(5, 3.8))
     for y, lab, col in curves:

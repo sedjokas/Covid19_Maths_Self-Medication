@@ -4,7 +4,7 @@ coefficients, capacity-constrained extension, and exact endemic branches.
 
 Equation and section numbers refer to the manuscript
 "Not Everyone Goes to the Hospital: Bifurcation Analysis, Calibration, and
-Optimal Control of Home and Hospital Care Pathways for COVID-19 in
+Optimal Control of Community and Hospital Care Pathways for COVID-19 in
 Resource-Limited Settings".
 """
 import os
@@ -20,17 +20,17 @@ BASELINE = {
     'beta': 1 / 5.1,      # E -> I, 5.1-day incubation (McAloon et al. 2020; Lauer et al. 2020)
     'gamma': 0.20,        # proportion hospitalized (WHO-China Joint Mission 2020)
     'kappa': 0.100,       # I -> care states (assumed)
-    'theta_1': 0.396,     # hospital -> home (assumed)
-    'theta_2': 0.0396,    # home -> hospital (assumed)
+    'theta_1': 0.396,     # hospital -> community (assumed)
+    'theta_2': 0.0396,    # community -> hospital (assumed)
     'pi_1': 0.0196,       # death rate, hospitalized (assumed; order of magnitude from Verity et al. 2020)
-    'pi_2': 0.009,        # death rate, home care (assumed)
+    'pi_2': 0.009,        # death rate, community-managed (assumed)
     'phi_1': 0.15,        # recovery, hospitalized (Alimohamadi et al. 2022)
-    'phi_2': 1 / 14,      # recovery, home care (Tenforde et al. 2020)
+    'phi_2': 1 / 14,      # recovery, community-managed (Tenforde et al. 2020)
     'mu_1': 1/(66.45*365),  # natural death rate, life expectancy 66.45 y (World Bank 2021)
     'mu_2': 0.0008,       # disease death rate in I (Verity et al. 2020)
     'epsilon_1': 0.001,   # H -> S (assumed)
     'epsilon_2': 0.001,   # M -> S (assumed)
-    'eta_M': 0.50,        # relative infectiousness, home care (assumed)
+    'eta_M': 0.50,        # relative infectiousness, community-managed (assumed)
     'xi_H': 0.10,         # relative infectiousness, hospitalized (assumed)
 }
 

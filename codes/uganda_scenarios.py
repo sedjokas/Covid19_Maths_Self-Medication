@@ -40,7 +40,7 @@ def main():
         print(f"{name}: R0 = {r['R0']:.2f}, deaths = {r['deaths']:.0f} ({r['deaths_change_pct']:+.1f}%), "
               f"peak M = {r['peak_M']:.0f}, peak H = {r['peak_H']:.0f}")
     axes[0].set_title('(a) Cumulative deaths'); axes[0].set_ylabel('Deaths')
-    axes[1].set_title('(b) Home-care prevalence $M$'); axes[1].set_ylabel('Thousands of people')
+    axes[1].set_title('(b) Community-managed prevalence $M$'); axes[1].set_ylabel('Thousands of people')
     for ax in axes:
         ax.set_xlabel('Days since 1 June 2021')
     fig.legend(*axes[0].get_legend_handles_labels(), loc='lower center', ncol=3, fontsize=7, frameon=False)
