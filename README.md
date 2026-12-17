@@ -4,7 +4,7 @@
 
 **Authors:** Selain K. Kasereka · Ruffin-Benoît M. Ngoie · Emile Franc G. Doungmo · Eric M. Mafuta · Jean Chamberlain Chedjou · Emmanuel M. Kabengele · Kyandoghere Kyamakya
 
-**Journal:** submitted to *Applied Mathematics in Science and Engineering* (Taylor & Francis)
+**Status:** manuscript under review
 
 This repository contains the code and data needed to reproduce every numerical result, table and figure of the article.
 
@@ -121,7 +121,7 @@ The case-ascertainment fraction ρ = 0.05 is assumed. The implied share of undet
 
 ## Citation
 
-> Kasereka S.K., Ngoie R.-B.M., Doungmo E.F.G., Mafuta E.M., Chedjou J.C., Kabengele E.M., Kyamakya K. Not Everyone Goes to the Hospital: Bifurcation Analysis, Calibration, and Optimal Control of Community and Hospital Care Pathways for COVID-19 in Resource-Limited Settings. Submitted to *Applied Mathematics in Science and Engineering*.
+> Kasereka S.K., Ngoie R.-B.M., Doungmo E.F.G., Mafuta E.M., Chedjou J.C., Kabengele E.M., Kyamakya K. Not Everyone Goes to the Hospital: Bifurcation Analysis, Calibration, and Optimal Control of Community and Hospital Care Pathways for COVID-19 in Resource-Limited Settings. Manuscript under review.
 
 **Corresponding author:** Selain K. Kasereka — selain.kasereka@aau.at
 
